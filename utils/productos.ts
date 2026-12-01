@@ -9,6 +9,7 @@ export type Producto = {
         imagen: string;
         nombre: string;
         categoria: string;
+        lineaId: number;
         descripcion: string;
         precio_descuento: number;
         precio_nuevo: number;
@@ -16,7 +17,7 @@ export type Producto = {
         enStock: boolean;
 };
 
-const IMAGEN_POR_DEFECTO = '/assets/img/logos/logocolor.png';
+export const IMAGEN_POR_DEFECTO = '/assets/img/logos/logocolor.png';
 
 // Convierte un producto del backend a la forma que usa la tienda.
 // Si los nombres de campos de tu backend son otros, solo hay que cambiar esta función.
@@ -31,6 +32,7 @@ function adaptarProducto(p: any, stock?: number): Producto {
                 imagen: p.imagen ?? IMAGEN_POR_DEFECTO,
                 nombre: p.productoNombre ?? p.nombre ?? 'Producto',
                 categoria: String(nombreLinea).replace(/^L[ií]nea\s+/i, ''),
+                lineaId: Number(p.linea?.lineaId ?? p.linea?.id ?? 0),
                 descripcion: p.descripcion ?? '',
                 precio_descuento: precioAnterior,
                 precio_nuevo: precio,
