@@ -1,33 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { apiFetch } from '@/utils/api';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Orden = any;
+import Link from 'next/link';
+import { useOrdenes, claseEstado } from '@/utils/ordenes';
 
 export default function AdminOrdenes() {
-        const [ordenes, setOrdenes] = useState<Orden[]>([]);
-        const [cargando, setCargando] = useState(true);
-        const [error, setError] = useState<string | null>(null);
+        const { ordenes, cargando, error } = useOrdenes();
 
-        useEffect(() => {
-                let activo = true;
-                apiFetch('/api/v1/pedido')
-                        .then((res) => {
-                                if (!res.ok) throw new Error('Error al cargar órdenes');
-                                return res.json();
-                        })
-                        .then((data) => { if (activo) setOrdenes(Array.isArray(data) ? data : []); })
-                        .catch(() => { if (activo) setError('No se pudieron cargar las órdenes.'); })
-                        .finally(() => { if (activo) setCargando(false); });
-                return () => { activo = false; };
-        }, []);
-
-        const total = (o: Orden) => {
-                const valor = o.total ?? o.montoTotal;
-                return typeof valor === 'number' ? `$${valor.toLocaleString('es-CL')}` : '—';
-        };
+        // Las más recientes primero
+        const ordenadas = [...ordenes].sort((a, b) => b.id - a.id);
 
         return (
                 <div>
@@ -47,22 +27,28 @@ export default function AdminOrdenes() {
                                                                 <th>Cliente</th>
                                                                 <th>Vendedor</th>
                                                                 <th>Total</th>
+                                                                <th></th>
                                                         </tr>
                                                 </thead>
                                                 <tbody>
-                                                        {ordenes.map((o, i) => (
-                                                                <tr key={o.pedidoId ?? o.id ?? i}>
-                                                                        <td>{o.pedidoId ?? o.id ?? '—'}</td>
-                                                                        <td>{o.fecha ?? '—'}</td>
-                                                                        <td><span className="badge bg-secondary">{o.estado ?? '—'}</span></td>
-                                                                        <td>{o.clienteId ?? '—'}</td>
-                                                                        <td>{o.vendedorId ?? 'Tienda online'}</td>
-                                                                        <td>{total(o)}</td>
+                                                        {ordenadas.map((o) => (
+                                                                <tr key={o.id}>
+                                                                        <td className="fw-semibold">{o.id}</td>
+                                                                        <td>{o.fecha || '—'}</td>
+                                                                        <td><span className={`badge ${claseEstado(o.estado)}`}>{o.estado || '—'}</span></td>
+                                                                        <td>{o.clienteId !== null ? `Cliente N° ${o.clienteId}` : '—'}</td>
+                                                                        <td>{o.vendedorId !== null ? `Vendedor N° ${o.vendedorId}` : 'Tienda online'}</td>
+                                                                        <td>${o.total.toLocaleString('es-CL')}</td>
+                                                                        <td className="text-end">
+                                                                                <Link href={`/admin/ordenes/${o.id}`} className="btn btn-sm btn-outline-secondary">
+                                                                                        Ver detalle
+                                                                                </Link>
+                                                                        </td>
                                                                 </tr>
                                                         ))}
-                                                        {ordenes.length === 0 && (
+                                                        {ordenadas.length === 0 && (
                                                                 <tr>
-                                                                        <td colSpan={6} className="text-center text-muted py-4">No hay órdenes registradas.</td>
+                                                                        <td colSpan={7} className="text-center text-muted py-4">No hay órdenes registradas.</td>
                                                                 </tr>
                                                         )}
                                                 </tbody>
