@@ -5,6 +5,7 @@ import Link from "next/link";
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
+
 export default function Carrito() {
     const { carrito, vaciarCarrito, total, sumarCantidad, restarCantidad } = useCarrito();
 
@@ -70,9 +71,9 @@ export default function Carrito() {
                                 <button className="btn btn-secondary" onClick={vaciarCarrito}>
                                     Limpiar Carrito
                                 </button>
-                                <button className="btn btn-success btn-lg">
+                                <Link href="/pago" className="btn btn-success btn-lg">
                                     Ir a Pagar
-                                </button>
+                                </Link>
                                 <Link href="/productos" className="btn btn-outline-secondary">
                                     Seguir comprando
                                 </Link>
