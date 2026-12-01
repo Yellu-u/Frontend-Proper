@@ -482,3 +482,8 @@ h5 {
   background: #fbeaec;
   color: #b02a37;
 }
+
+@media print {
+  .no-imprimir { display: none !important; }
+  .login-wrapper { background: #ffffff; }
+}
