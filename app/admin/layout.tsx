@@ -7,8 +7,6 @@ import Navbar from '@/components/Navbar';
 import RutaProtegida from '@/components/RutaProtegida';
 import { useAuth } from '@/app/context/AuthContext';
 
-// Cada enlace indica qué roles lo ven. Más adelante se agregan aquí
-// las secciones solo para administrador (inventario, líneas, clientes, reportes).
 const ENLACES = [
         { href: '/admin', texto: 'Inicio', roles: ['ADMINISTRADOR', 'VENDEDOR'] },
         { href: '/admin/productos', texto: 'Productos', roles: ['ADMINISTRADOR', 'VENDEDOR'] },

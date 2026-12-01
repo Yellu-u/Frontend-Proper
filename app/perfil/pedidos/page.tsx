@@ -8,7 +8,6 @@ type Pedido = { codigo: string; fecha: string; total: number; estado: string };
 export default function MisPedidosPage() {
     const [dias, setDias] = useState('30');
     const [busqueda, setBusqueda] = useState('');
-    // TODO: cargar los pedidos desde el backend
     const [pedidos] = useState<Pedido[]>([]);
 
     const filtrados = pedidos.filter((p) =>

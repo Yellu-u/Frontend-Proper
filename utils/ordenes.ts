@@ -22,8 +22,6 @@ export type Orden = {
 };
 
 // Convierte un pedido del backend a la forma que usa el panel.
-// El total no existe en la tabla pedido: se calcula sumando los subtotales de los detalles.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function adaptarOrden(o: any): Orden {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const detalles: DetalleOrden[] = (o.detalles ?? o.detallePedidos ?? o.detalle ?? []).map((d: any, i: number) => {

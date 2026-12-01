@@ -27,7 +27,6 @@ export function borrarSesion() {
         localStorage.removeItem(CLAVE_SESION);
 }
 
-// fetch hacia el gateway, agregando el token automáticamente si existe
 export async function apiFetch(path: string, options: RequestInit = {}): Promise<Response> {
         const sesion = leerSesion();
         const headers = new Headers(options.headers);

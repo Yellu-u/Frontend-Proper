@@ -16,7 +16,6 @@ export default function MiPerfilPage() {
     const [confirmar, setConfirmar] = useState('');
     const [editandoClave, setEditandoClave] = useState(false);
 
-    {/*Rellena con los datos de la sesión*/}
     useEffect(() => {
         if (!sesion) return;
         setNombre(sesion.nombreCompleto ?? '');

@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/utils/api';
 
-// Misma forma que tenían los datos de prueba, para que el carrito siga funcionando igual
 export type Producto = {
         id: number;
         imagen: string;
@@ -20,8 +19,6 @@ export type Producto = {
 export const IMAGEN_POR_DEFECTO = '/assets/img/logos/logocolor.png';
 
 // Convierte un producto del backend a la forma que usa la tienda.
-// Si los nombres de campos de tu backend son otros, solo hay que cambiar esta función.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function adaptarProducto(p: any, stock?: number): Producto {
         const precio = Number(p.precio ?? 0);
         const precioAnterior = Number(p.precioDescuento ?? p.precio_descuento ?? precio);
@@ -42,14 +39,12 @@ function adaptarProducto(p: any, stock?: number): Producto {
         };
 }
 
-// Stock de todos los productos: mapa productoId -> stockActual
 async function obtenerStock(): Promise<Map<number, number>> {
         const mapa = new Map<number, number>();
         try {
                 const res = await apiFetch('/api/v1/inventario');
                 if (!res.ok) return mapa;
                 const data = await res.json();
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 data.forEach((i: any) => {
                         mapa.set(Number(i.productoId), Number(i.stockActual ?? 0));
                 });
@@ -78,7 +73,6 @@ export async function obtenerProductos(): Promise<Producto[]> {
         ]);
         if (!resProductos.ok) throw new Error('No se pudieron cargar los productos');
         const data = await resProductos.json();
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         return data.map((p: any) => adaptarProducto(p, stock.get(Number(p.productoId ?? p.id))));
 }
 

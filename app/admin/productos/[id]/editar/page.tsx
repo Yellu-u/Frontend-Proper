@@ -14,7 +14,6 @@ export default function EditarProducto() {
         const id = Number(params.id);
         const { producto, cargando, error } = useProducto(id);
 
-        // undefined = cargando; null = el producto no tiene registro de inventario
         const [inventario, setInventario] = useState<RegistroInventario | null | undefined>(undefined);
 
         useEffect(() => {

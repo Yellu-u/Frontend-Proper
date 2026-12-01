@@ -6,7 +6,6 @@ import { useOrdenes, claseEstado } from '@/utils/ordenes';
 export default function AdminOrdenes() {
         const { ordenes, cargando, error } = useOrdenes();
 
-        // Las más recientes primero
         const ordenadas = [...ordenes].sort((a, b) => b.id - a.id);
 
         return (

@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/app/context/AuthContext';
 
 // Solo muestra el contenido si el usuario tiene alguno de los roles indicados.
-// Sin sesión va al login; con sesión pero sin permiso va a "sinAcceso".
 export default function RutaProtegida({
         roles,
         sinAcceso = '/home',

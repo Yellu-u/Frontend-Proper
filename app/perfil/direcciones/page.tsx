@@ -12,7 +12,6 @@ export default function DireccionesPage() {
 
     const agregar = (event: React.SyntheticEvent) => {
         event.preventDefault();
-        // TODO: guardar en el backend
         setDirecciones([...direcciones, nueva]);
         setNueva({ calle: '', comuna: '', ciudad: '' });
         setFormAbierto(false);

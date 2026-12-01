@@ -27,7 +27,6 @@ async function errorDe(res: Response, base: string): Promise<Error> {
         return new Error(`${base} (código ${res.status})${detalle ? ': ' + detalle : ''}`);
 }
 
-// Cuerpo que espera service-productos. Si tus campos se llaman distinto, se cambia aquí.
 function cuerpoProducto(d: DatosProducto, id?: number) {
         return {
                 ...(id !== undefined ? { productoId: id } : {}),
@@ -40,7 +39,6 @@ function cuerpoProducto(d: DatosProducto, id?: number) {
         };
 }
 
-// Cuerpo que espera service-inventario
 function cuerpoInventario(productoId: number, d: DatosProducto) {
         return {
                 stockActual: d.stockActual,
@@ -118,7 +116,6 @@ export async function eliminarProducto(id: number): Promise<void> {
         const res = await apiFetch(`/api/v1/productos/${id}`, { method: 'DELETE' });
         if (!res.ok) throw await errorDe(res, 'No se pudo eliminar el producto');
 
-        // También se elimina su registro de inventario (si falla, no se bloquea)
         try {
                 await apiFetch(`/api/v1/inventario/producto/${id}`, { method: 'DELETE' });
         } catch {
