@@ -14,7 +14,6 @@ export type Venta = {
     total: number;
 };
 
-
 export type Boleta = Venta & { numero: string };
 
 export const formatearPesos = (n: number) =>
