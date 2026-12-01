@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/utils/api';
 
+// Misma forma que tenían los datos de prueba, para que el carrito siga funcionando igual
 export type Producto = {
         id: number;
         imagen: string;
@@ -17,6 +18,8 @@ export type Producto = {
 
 const IMAGEN_POR_DEFECTO = '/assets/img/logos/logocolor.png';
 
+// Convierte un producto del backend a la forma que usa la tienda.
+// Si los nombres de campos de tu backend son otros, solo hay que cambiar esta función.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function adaptarProducto(p: any, stock?: number): Producto {
         const precio = Number(p.precio ?? 0);
@@ -37,6 +40,7 @@ function adaptarProducto(p: any, stock?: number): Producto {
         };
 }
 
+// Stock de todos los productos: mapa productoId -> stockActual
 async function obtenerStock(): Promise<Map<number, number>> {
         const mapa = new Map<number, number>();
         try {
@@ -95,7 +99,10 @@ export function useProductos() {
                 let activo = true;
                 obtenerProductos()
                         .then((lista) => { if (activo) setProductos(lista); })
-                        .catch(() => { if (activo) setError('No se pudieron cargar los productos. Verifica que el servidor esté en ejecución.'); })
+                        .catch((e) => {
+                                console.error('Error cargando productos:', e);
+                                if (activo) setError('No se pudieron cargar los productos. Verifica que el servidor esté en ejecución.');
+                        })
                         .finally(() => { if (activo) setCargando(false); });
                 return () => { activo = false; };
         }, []);
@@ -117,5 +124,5 @@ export function useProducto(id: number) {
                 return () => { activo = false; };
         }, [id]);
 
-        return { productos: undefined, producto, cargando, error };
+        return { producto, cargando, error };
 }

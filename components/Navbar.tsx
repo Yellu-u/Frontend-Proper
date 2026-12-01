@@ -34,8 +34,8 @@ export default function Navbar() {
                                 <ul className="navbar-nav mx-auto">
                                         {esVendedor ? (
                                                 <>
-                                                        <li className="nav-item"><Link className="nav-link fw-semibold" href="/vendedor/productos">Productos</Link></li>
-                                                        <li className="nav-item"><Link className="nav-link fw-semibold" href="/vendedor/ordenes">Órdenes</Link></li>
+                                                        <li className="nav-item"><Link className="nav-link fw-semibold" href="/admin/productos">Productos</Link></li>
+                                                        <li className="nav-item"><Link className="nav-link fw-semibold" href="/admin/ordenes">Órdenes</Link></li>
                                                 </>
                                         ) : (
                                                 <>
