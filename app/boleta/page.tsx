@@ -15,8 +15,8 @@ export default function BoletaPage() {
     const { sesion, cargando } = useAuth();
     const { vaciarCarrito } = useCarrito();
 
-    const [venta, setVenta] = useState<Venta | null>(null);       
-    const [boleta, setBoleta] = useState<Boleta | null>(null);   
+    const [venta, setVenta] = useState<Venta | null>(null);
+    const [boleta, setBoleta] = useState<Boleta | null>(null);
     const [listo, setListo] = useState(false);
     const [guardando, setGuardando] = useState(false);
 
@@ -24,7 +24,6 @@ export default function BoletaPage() {
         if (!cargando && !sesion) router.push('/login');
     }, [cargando, sesion, router]);
 
-    // Recupera la venta o la boleta guardada 
     useEffect(() => {
         try {
             const b = sessionStorage.getItem('boleta');
@@ -32,30 +31,34 @@ export default function BoletaPage() {
             if (b) setBoleta(JSON.parse(b));
             else if (v) setVenta(JSON.parse(v));
         } catch {
-            // si algo falla, se muestra el mensaje de "no hay venta"
         }
         setListo(true);
     }, []);
+
+    const CLIENTE_ID = 1;
+    const VENDEDOR_ID = 1;
 
     const confirmarVenta = async () => {
         if (!venta || !sesion) return;
         setGuardando(true);
 
         try {
-            const res = await fetch(`${API_URL}/pedidos`, { 
+            const res = await fetch(`${API_URL}/api/v1/pedido`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     Authorization: `Bearer ${sesion.token}`,
                 },
                 body: JSON.stringify({
-                    nombreUsuario: sesion.nombreUsuario,
-                    metodoPago: venta.metodo,
-                    items: venta.items.map((i) => ({
+                    fecha: new Date().toLocaleDateString('en-CA'),
+                    estado: 'EN PROCESO',
+                    clienteId: CLIENTE_ID,
+                    vendedorId: VENDEDOR_ID,
+                    detalles: venta.items.map((i) => ({
                         productoId: Number(i.id),
-                        nombre: i.nombre,
-                        precioUnitario: i.precio,
                         cantidad: i.cantidad,
+                        precioUnitario: i.precio,
+                        subtotal: i.precio * i.cantidad,
                     })),
                 }),
             });
@@ -64,15 +67,32 @@ export default function BoletaPage() {
                 alert('Tu sesión expiró. Vuelve a iniciar sesión.');
                 return;
             }
+            if (res.status === 403) {
+                alert('Tu cuenta no tiene permiso para crear pedidos.');
+                return;
+            }
             if (!res.ok) {
-                alert(await res.text());
+                alert('No se pudo guardar el pedido. Revisa que los microservicios estén en ejecución.');
                 return;
             }
 
-            const data = await res.json(); 
+            const data = await res.json();
+            const detalles: { productoId: number; cantidad: number; precioUnitario: number; subtotal: number }[] =
+                data.detalles ?? [];
+
+            const items = venta.items.map((i) => {
+                const d = detalles.find((x) => x.productoId === Number(i.id));
+                return d ? { ...i, precio: d.precioUnitario, cantidad: d.cantidad } : i;
+            });
+            const total = detalles.length > 0
+                ? detalles.reduce((suma, d) => suma + d.subtotal, 0)
+                : venta.total;
+
             const confirmada: Boleta = {
                 ...venta,
-                numero: 'B-' + String(data.id).padStart(6, '0'),
+                items,
+                total,
+                numero: 'B-' + String(data.pedidoId).padStart(6, '0'),
             };
 
             sessionStorage.setItem('boleta', JSON.stringify(confirmada));
@@ -87,7 +107,6 @@ export default function BoletaPage() {
         }
     };
 
-    //Iva en los productos
     const neto = boleta ? Math.round(boleta.total / 1.19) : 0;
     const iva = boleta ? boleta.total - neto : 0;
 
@@ -98,7 +117,6 @@ export default function BoletaPage() {
             <main className="flex-grow-1">
                 <div className="container py-5" style={{ maxWidth: '700px' }}>
                     {!listo ? null : boleta ? (
-                        /*Boleta Final */
                         <>
                             <div className="text-center mb-4 no-imprimir">
                                 <h3 className="fw-bold text-proper">¡Venta confirmada!</h3>
@@ -164,7 +182,6 @@ export default function BoletaPage() {
                             </div>
                         </>
                     ) : venta ? (
-                        /*  Confirmar la venta  */
                         <>
                             <h3 className="fw-bold text-proper mb-1">Confirmar venta</h3>
                             <p className="text-muted small mb-4">
